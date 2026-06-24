@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentiport - Customer Feedback</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">Fuel<span>Desk</span></div>
+      <div class="nav-links" id="navLinks">
+        <a href="#" data-section="dashboard" class="nav-item active">Dashboard</a>
+        <a href="#" data-section="feedback" class="nav-item">New Feedback</a>
+        <a href="#" data-section="history" class="nav-item">History</a>
+        <a href="#" data-section="anomalies" class="nav-item">Anomalies</a>
+      </div>
+      <button id="logoutBtn" class="btn btn-ghost hidden">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Auth Screen -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Fuel<span>Desk</span></h1>
+        <p>Customer feedback management for fuel logistics</p>
+      </div>
+
+      <form id="authForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@company.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+        <div class="form-group" id="nameGroup" style="display:none;">
+          <label for="fullName">Full Name</label>
+          <input id="fullName" type="text" placeholder="Your name" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">Sign In</button>
+        <button type="button" id="switchMode" class="btn-link">Don't have an account? Sign up</button>
+      </form>
+      <div id="authStatus" class="status-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="hidden">
+    <!-- Dashboard -->
+    <div id="dashboardSection" class="screen container">
+      <h2 class="section-title">Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Feedback</div>
+          <div class="stat-value" id="totalComplaints">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value stat-green" id="closedComplaints">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open</div>
+          <div class="stat-value stat-orange" id="openComplaints">0</div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <h3>Recent Feedback</h3>
+          <div id="complaintList" class="item-list"></div>
+        </div>
+        <div class="panel">
+          <h3>Driver Anomalies</h3>
+          <div id="anomalyList" class="item-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Feedback -->
+    <div id="feedbackSection" class="screen hidden container">
+      <div class="panel form-panel">
+        <h2 class="section-title">Submit Feedback</h2>
+        <form id="complaintForm">
+          <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input id="customerName" type="text" required placeholder="e.g. Alex Morgan" />
+          </div>
+          <div class="form-group">
+            <label for="driverId">Driver ID <span class="optional">(optional)</span></label>
+            <input id="driverId" type="text" placeholder="e.g. DRI-7842" />
+          </div>
+          <div class="form-group">
+            <label for="complaintText">Feedback Details</label>
+            <div class="textarea-wrap">
+              <textarea id="complaintText" rows="6" required placeholder="Describe the issue in detail..."></textarea>
+              <button type="button" id="voiceInputBtn" class="btn-icon voice-btn" title="Voice input">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+              </button>
+            </div>
+            <div id="voiceStatus" class="voice-status hidden">Listening...</div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitFeedbackBtn">Submit Feedback</button>
+          </div>
+        </form>
+
+        <div id="responsePanel" class="response-section hidden">
+          <div class="response-header">
+            <h3>AI Analysis & Draft Response</h3>
+            <button type="button" id="playResponseBtn" class="btn btn-ghost btn-sm" title="Listen to response">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.08"/>
+              </svg>
+              Play
+            </button>
+          </div>
+          <div class="analysis-chips" id="analysisChips"></div>
+          <div class="draft-response" id="draftResponseText"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div id="historySection" class="screen hidden container">
+      <div class="panel">
+        <h2 class="section-title">Feedback History</h2>
+        <div id="fullHistoryList" class="item-list"></div>
+        <div id="historyEmpty" class="empty-state">No feedback submitted yet.</div>
+      </div>
+    </div>
+
+    <!-- Anomalies -->
+    <div id="anomaliesSection" class="screen hidden container">
+      <div class="panel">
+        <h2 class="section-title">Driver Anomaly Alerts</h2>
+        <div id="anomalyFullList" class="item-list"></div>
+        <div id="anomalyEmpty" class="empty-state">No anomalies detected.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

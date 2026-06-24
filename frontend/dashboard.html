@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentiport Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">Fuel<span>Desk</span></div>
+      <div class="nav-links">
+        <a href="/" class="nav-item">Home</a>
+      </div>
+      <button id="logoutBtn" class="btn btn-ghost">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2 class="section-title">Operations Dashboard</h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Track feedback, driver alerts, and team performance.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Feedback</div>
+        <div class="stat-value" id="totalComplaints">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value stat-green" id="closedComplaints">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open</div>
+        <div class="stat-value stat-orange" id="openComplaints">--</div>
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <div class="panel">
+        <h3>Latest Feedback</h3>
+        <div id="complaintList" class="item-list"></div>
+      </div>
+      <div class="panel">
+        <h3>Driver Anomaly Alerts</h3>
+        <div id="anomalyList" class="item-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('sentiport_token');
+    if (!token) { window.location.href = '/'; }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('sentiport_token');
+      window.location.href = '/';
+    });
+
+    async function loadDashboard() {
+      const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+      try {
+        const [summaryRes, anomaliesRes] = await Promise.all([
+          fetch('/analytics/summary', { headers }),
+          fetch('/analytics/anomalies', { headers }),
+        ]);
+        if (summaryRes.ok) {
+          const data = await summaryRes.json();
+          document.getElementById('totalComplaints').textContent = data.total_complaints || 0;
+          document.getElementById('closedComplaints').textContent = data.closed_complaints || 0;
+          document.getElementById('openComplaints').textContent = data.unresolved_complaints || 0;
+        }
+        if (anomaliesRes.ok) {
+          const data = await anomaliesRes.json();
+          const list = document.getElementById('anomalyList');
+          if (data.anomalies && data.anomalies.length) {
+            list.innerHTML = data.anomalies.map(d => '<div class="item-card"><div class="item-title">Driver: ' + d + '</div></div>').join('');
+          }
+        }
+      } catch (e) { console.error(e); }
+    }
+    loadDashboard();
+  </script>
+</body>
+</html>
